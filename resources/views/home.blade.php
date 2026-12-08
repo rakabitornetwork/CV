@@ -46,7 +46,8 @@
         @keyframes intro-drop { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: none; } }
         @keyframes intro-ken-burns { from { transform: scale(1.25); } to { transform: scale(1.05); } }
         @keyframes intro-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(30px, -20px); } }
-        @keyframes intro-shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+        /* 5s cycle: sweep for the first 48% (2.4s), then rest off-text until the next sweep. */
+        @keyframes intro-shine { 0% { background-position: 100% 0; } 48%, 100% { background-position: 0% 0; } }
         @keyframes splash-logo { 0% { opacity: 0; transform: scale(.4) rotate(-12deg); } 60% { opacity: 1; transform: scale(1.08) rotate(2deg); } 100% { opacity: 1; transform: none; } }
         @keyframes splash-text { from { opacity: 0; letter-spacing: .5em; } to { opacity: 1; letter-spacing: .02em; } }
         @keyframes splash-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -71,7 +72,8 @@
         html.intro .intro-bg { animation: intro-ken-burns 9s cubic-bezier(.2, .6, .3, 1) both; animation-delay: calc(var(--intro-delay) - 400ms); }
         html.intro .intro-glow { animation: intro-float 12s ease-in-out infinite; }
         html.intro .intro-glow-alt { animation: intro-float 16s ease-in-out infinite reverse; }
-        html.intro .intro-shine { background-image: linear-gradient(110deg, currentColor 40%, #c7d2fe 50%, currentColor 60%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: intro-shine 3s ease-in-out 1; animation-delay: calc(var(--intro-delay) + 900ms); }
+        /* The gradient is 3x the text width: at 100% the light band sits past the left edge, at 0% past the right edge; it sweeps left → right and never rests on the text. */
+        html.intro .intro-shine { background-image: linear-gradient(110deg, currentColor 42%, #c7d2fe 50%, currentColor 58%); background-size: 300% 100%; background-repeat: no-repeat; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: intro-shine 5s ease-in-out infinite both; animation-delay: calc(var(--intro-delay) + 900ms); }
 
         /* Skill bars: grow from 0 when their card is revealed, then shimmer periodically. */
         @keyframes skill-shimmer { 0% { background-position: -150% 0; } 60%, 100% { background-position: 250% 0; } }
