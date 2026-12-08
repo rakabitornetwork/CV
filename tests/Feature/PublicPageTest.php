@@ -86,7 +86,9 @@ class PublicPageTest extends TestCase
             ->assertSee('id="intro-splash"', false)
             ->assertSee('prefers-reduced-motion', false)
             ->assertSee('data-reveal', false)
-            ->assertSee('intro-item', false);
+            ->assertSee('intro-item', false)
+            ->assertSee('const flyToHero = (finishSplash) =>', false)
+            ->assertSee('.intro-flight-target', false);
     }
 
     public function test_skill_bars_render_their_level_for_animation_and_without_javascript(): void

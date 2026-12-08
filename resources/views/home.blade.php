@@ -60,6 +60,13 @@
         html.intro-splash body { overflow: hidden; }
         html.intro-splash.intro-done body { overflow: auto; }
         #intro-splash.is-leaving { animation: splash-leave 1s cubic-bezier(.77, 0, .18, 1) forwards; }
+        /* Shared-element exit: the splash backdrop fades while the photo and name fly to their places in the hero. */
+        @keyframes splash-fade { to { opacity: 0; } }
+        #intro-splash.is-flying { animation: splash-fade .9s cubic-bezier(.4, 0, .2, 1) forwards; }
+        #intro-splash.is-flying .splash-headline, #intro-splash.is-flying .splash-track { animation: splash-fade .35s ease-out forwards; }
+        .intro-flight-layer { position: fixed; inset: 0; z-index: 101; pointer-events: none; }
+        html.intro-flight .intro-flight-target { opacity: 0 !important; animation: none !important; }
+        html.intro-flight.intro-landed .intro-flight-target { opacity: 1 !important; transition: opacity .35s ease; }
         #intro-splash .splash-logo { animation: splash-logo 1.1s cubic-bezier(.2, .8, .2, 1) both, splash-glow 1.6s 1.1s ease-in-out infinite; }
         #intro-splash .splash-name {
             /* Fallback estimate (~0.72em per extrabold glyph); the inline script below measures and fits exactly. */
@@ -151,7 +158,7 @@
                 <div class="splash-headline mx-auto mt-2 max-w-md text-sm font-medium text-balance text-indigo-300 sm:text-base">{{ $profile->headline }}</div>
             @endif
         </div>
-        <div class="relative h-0.5 w-48 overflow-hidden rounded-full bg-white/10">
+        <div class="splash-track relative h-0.5 w-48 overflow-hidden rounded-full bg-white/10">
             <div class="splash-bar h-full w-full bg-gradient-to-r from-indigo-400 to-violet-400"></div>
         </div>
     </div>
@@ -590,6 +597,130 @@
             const root = document.documentElement;
 
             const splash = document.getElementById('intro-splash');
+
+            /**
+             * Fly the splash photo and name to the hero photo and heading (FLIP with the Web Animations API),
+             * so the splash hands over to the landing page instead of disappearing. Returns false when the
+             * targets are missing or off-screen, so the caller can fall back to the plain wipe.
+             */
+            const flyToHero = (finishSplash) => {
+                const logo = splash.querySelector('.splash-logo');
+                const name = splash.querySelector('.splash-name');
+                const avatarWrap = document.querySelector('#tentang .intro-avatar');
+                const avatar = avatarWrap?.querySelector('img');
+                const headerLogo = document.querySelector('header a[href="#tentang"] > :first-child');
+                const heading = document.querySelector('#tentang h1');
+                const photoTarget = avatar || headerLogo;
+                if (!logo || !name || !heading || !photoTarget || typeof Element.prototype.animate !== 'function') {
+                    return false;
+                }
+
+                // Hide the landing targets and drop their own entrance animation, so they measure at their final layout.
+                const targets = [heading, avatar ? avatarWrap : headerLogo];
+                targets.forEach((element) => element.classList.add('intro-flight-target'));
+                root.classList.add('intro-flight');
+
+                const rectOf = (element) => {
+                    const rect = element.getBoundingClientRect();
+                    // The sticky header is still mid "drop" animation: use its resting position (top 0).
+                    const header = element.closest('header');
+                    const offset = header ? header.getBoundingClientRect().top : 0;
+                    return { left: rect.left, top: rect.top - offset, width: rect.width, height: rect.height };
+                };
+                const photoTo = rectOf(photoTarget);
+                const headingTo = rectOf(heading);
+                const onScreen = (rect) => rect.top < innerHeight && rect.top + rect.height > 0;
+                if (!onScreen(photoTo) || !onScreen(headingTo)) {
+                    root.classList.remove('intro-flight');
+                    targets.forEach((element) => element.classList.remove('intro-flight-target'));
+                    return false;
+                }
+
+                const duration = 1100;
+                const easing = 'cubic-bezier(.65, 0, .25, 1)';
+                const layer = document.createElement('div');
+                layer.className = 'intro-flight-layer';
+                document.body.appendChild(layer);
+                const flights = [];
+
+                // Photo: the square splash logo morphs into the hero portrait, cross-fading to the real photo mid-flight.
+                const logoFrom = logo.getBoundingClientRect();
+                const photoStyle = getComputedStyle(photoTarget);
+                const box = document.createElement('div');
+                Object.assign(box.style, { position: 'fixed', overflow: 'hidden', left: logoFrom.left + 'px', top: logoFrom.top + 'px', width: logoFrom.width + 'px', height: logoFrom.height + 'px' });
+                const logoCopy = logo.cloneNode(true);
+                logoCopy.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;margin:0;animation:none;filter:none;box-shadow:none;border-radius:0;';
+                box.appendChild(logoCopy);
+                if (photoTarget.tagName === 'IMG') {
+                    const photoCopy = document.createElement('img');
+                    photoCopy.src = photoTarget.currentSrc || photoTarget.src;
+                    photoCopy.alt = '';
+                    photoCopy.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${photoStyle.objectPosition};opacity:0;`;
+                    box.appendChild(photoCopy);
+                    photoCopy.animate([{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1, offset: 0.75 }, { opacity: 1 }], { duration, fill: 'forwards' });
+                }
+                layer.appendChild(box);
+                logo.style.visibility = 'hidden';
+                flights.push(box.animate([
+                    { left: logoFrom.left + 'px', top: logoFrom.top + 'px', width: logoFrom.width + 'px', height: logoFrom.height + 'px', borderRadius: getComputedStyle(logo).borderRadius, boxShadow: '0 25px 50px -12px rgba(99, 102, 241, .45)' },
+                    { left: photoTo.left + 'px', top: photoTo.top + 'px', width: photoTo.width + 'px', height: photoTo.height + 'px', borderRadius: photoStyle.borderRadius, boxShadow: photoStyle.boxShadow === 'none' ? '0 0 0 0 transparent' : photoStyle.boxShadow },
+                ], { duration, easing, fill: 'forwards' }).finished);
+
+                // Name: the splash text glides and scales onto the first line of the hero heading, taking its colour.
+                const nameFrom = name.getBoundingClientRect();
+                const nameStyle = getComputedStyle(name);
+                const headingStyle = getComputedStyle(heading);
+                const firstLine = (element) => {
+                    const range = document.createRange();
+                    range.selectNodeContents(element);
+                    return range.getClientRects()[0] || element.getBoundingClientRect();
+                };
+                const lineFrom = firstLine(name);
+                const lineTo = firstLine(heading);
+                const fontScale = parseFloat(headingStyle.fontSize) / parseFloat(nameStyle.fontSize);
+                // A heading that wraps on small screens: shrink the flying copy to the heading width instead of overflowing.
+                const scale = Math.min(fontScale, heading.clientWidth / Math.max(lineFrom.width, 1));
+                // One-line names: anchor the copy at the first glyph (left-aligned), so the letter-spacing change cannot shift it.
+                const singleLine = nameStyle.whiteSpace === 'nowrap';
+                const copyLeft = singleLine ? lineFrom.left : nameFrom.left;
+                const dx = lineTo.left - copyLeft - scale * (lineFrom.left - copyLeft);
+                const dy = lineTo.top - nameFrom.top - scale * (lineFrom.top - nameFrom.top);
+                const nameCopy = document.createElement('div');
+                nameCopy.textContent = name.textContent;
+                ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'whiteSpace', 'textAlign'].forEach((property) => {
+                    nameCopy.style[property] = nameStyle[property];
+                });
+                Object.assign(nameCopy.style, { position: 'fixed', margin: '0', left: copyLeft + 'px', top: nameFrom.top + 'px', width: singleLine ? 'max-content' : nameFrom.width + 'px', textAlign: singleLine ? 'left' : 'center', transformOrigin: '0 0', color: '#fff', textWrap: 'balance' });
+                layer.appendChild(nameCopy);
+                name.style.visibility = 'hidden';
+                flights.push(nameCopy.animate([
+                    { transform: 'none', color: '#ffffff', letterSpacing: nameStyle.letterSpacing },
+                    // Letter spacing is in the copy's own (unscaled) pixels, so divide the heading's by the scale.
+                    { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, color: headingStyle.color, letterSpacing: (parseFloat(headingStyle.letterSpacing) || 0) / scale + 'px' },
+                ], { duration, easing, fill: 'forwards' }).finished);
+
+                splash.classList.add('is-flying');
+
+                let landed = false;
+                const land = () => {
+                    if (landed) {
+                        return;
+                    }
+                    landed = true;
+                    root.classList.add('intro-landed');
+                    finishSplash();
+                    layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).finished
+                        .catch(() => {})
+                        // The targets keep their landed state: re-enabling their entrance animation would replay it.
+                        .finally(() => layer.remove());
+                    // Background tabs may never finish the fade: clean up regardless.
+                    setTimeout(() => layer.isConnected && layer.remove(), 1000);
+                };
+                Promise.all(flights).then(land, land);
+                setTimeout(land, duration + 600);
+                return true;
+            };
+
             if (root.classList.contains('intro-splash') && splash) {
                 try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
                 const finishSplash = () => {
@@ -598,11 +729,20 @@
                         root.classList.add('intro-done');
                     }
                 };
-                setTimeout(() => {
+                const wipeAway = () => {
                     splash.classList.add('is-leaving');
                     splash.addEventListener('animationend', finishSplash, { once: true });
                     // Safety net: never let the splash block the page if animationend does not fire (e.g. background tab).
                     setTimeout(finishSplash, 1500);
+                };
+                setTimeout(() => {
+                    try {
+                        if (!flyToHero(finishSplash)) {
+                            wipeAway();
+                        }
+                    } catch (error) {
+                        wipeAway();
+                    }
                 }, 2800);
             } else if (splash) {
                 splash.remove();
