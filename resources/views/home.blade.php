@@ -69,6 +69,9 @@
         html.intro .intro-item { opacity: 0; animation: intro-rise .9s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(var(--intro-delay) + var(--i, 0) * 120ms); }
         html.intro .intro-avatar { opacity: 0; animation: intro-pop 1.1s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(var(--intro-delay) + 250ms); }
         html.intro .intro-header { animation: intro-drop .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--intro-delay); }
+        .hero-wash, .hero-has-image .intro-glow, .hero-has-image .intro-glow-alt { transition: opacity .7s ease, background-color .7s ease; }
+        @media (prefers-reduced-motion: reduce) { .hero-wash { transition: none; } }
+
         html.intro .intro-bg { animation: intro-ken-burns 9s cubic-bezier(.2, .6, .3, 1) both; animation-delay: calc(var(--intro-delay) - 400ms); }
         html.intro .intro-glow { animation: intro-float 12s ease-in-out infinite; }
         html.intro .intro-glow-alt { animation: intro-float 16s ease-in-out infinite reverse; }
@@ -118,7 +121,7 @@
     $cvUrl = $profile->cv_file ? Storage::url($profile->cv_file) : null;
     $heroImageUrl = $profile->hero_image ? Storage::url($profile->hero_image) : null;
     $secondaryButton = $heroImageUrl
-        ? 'border-white/25 bg-white/10 text-white backdrop-blur-md hover:bg-white/20'
+        ? 'border-slate-300/80 bg-white/60 text-slate-700 backdrop-blur-md hover:bg-white/90 dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:bg-white/20'
         : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
 @endphp
 <body class="bg-white font-sans text-slate-700 antialiased dark:bg-slate-950 dark:text-slate-300" x-data="{ menu: false }">
@@ -189,14 +192,21 @@
     <main>
         {{-- Hero / About --}}
         {{-- With a background image the hero is scoped to the "dark" variant so all text turns light. --}}
-        <section id="tentang" @class(['hero relative isolate scroll-mt-16 overflow-hidden', 'hero-has-image dark flex min-h-[calc(100vh-4rem)] items-center bg-slate-950' => $heroImageUrl])>
+        <section id="tentang" @class(['hero relative isolate scroll-mt-16 overflow-hidden', 'hero-has-image flex min-h-[calc(100vh-4rem)] items-center bg-white dark:bg-slate-950' => $heroImageUrl])>
             @if ($heroImageUrl)
                 <div class="no-print pointer-events-none absolute inset-0 -z-10">
                     <img src="{{ $heroImageUrl }}" alt="" class="intro-bg h-full w-full scale-105 object-cover" fetchpriority="high">
-                    <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/60 to-indigo-950/10"></div>
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/20"></div>
-                    <div class="intro-glow absolute -top-32 -right-32 h-96 w-96 rounded-full bg-indigo-500/30 blur-3xl"></div>
-                    <div class="intro-glow-alt absolute -bottom-40 left-1/4 h-96 w-96 rounded-full bg-violet-600/20 blur-3xl"></div>
+                    {{-- Colour wash follows the chosen theme; the two layers cross-fade when the theme is toggled. --}}
+                    <div class="hero-wash absolute inset-0 opacity-100 dark:opacity-0">
+                        <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-indigo-100/20"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-white via-white/10 to-white/30"></div>
+                    </div>
+                    <div class="hero-wash absolute inset-0 opacity-0 dark:opacity-100">
+                        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/60 to-indigo-950/10"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/20"></div>
+                    </div>
+                    <div class="intro-glow absolute -top-32 -right-32 h-96 w-96 rounded-full bg-indigo-300/40 blur-3xl dark:bg-indigo-500/30"></div>
+                    <div class="intro-glow-alt absolute -bottom-40 left-1/4 h-96 w-96 rounded-full bg-violet-300/30 blur-3xl dark:bg-violet-600/20"></div>
                 </div>
             @else
                 <div class="no-print pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-100 via-white to-white dark:from-indigo-950/60 dark:via-slate-950 dark:to-slate-950"></div>
@@ -233,7 +243,7 @@
                         <ul style="--i: 5" class="intro-item mt-5 flex flex-wrap gap-2 text-sm">
                             @foreach ($profile->socialLinks() as $link)
                                 <li>
-                                    <a href="{{ $link['url'] }}" target="_blank" rel="noopener" @class(['inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 font-medium transition', 'border-white/20 bg-white/10 text-white backdrop-blur-md hover:bg-white/20' => $heroImageUrl, 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-indigo-400' => ! $heroImageUrl])>
+                                    <a href="{{ $link['url'] }}" target="_blank" rel="noopener" @class(['inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 font-medium transition', 'border-slate-300/80 bg-white/60 text-slate-700 backdrop-blur-md hover:bg-white/90 dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/20' => $heroImageUrl, 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-indigo-400' => ! $heroImageUrl])>
                                         <span @class(['flex h-5 w-5 items-center justify-center', 'rounded bg-white p-0.5' => $heroImageUrl])><x-icon :name="$link['icon']" @class(['h-4 w-4', 'dark:invert' => ! $heroImageUrl && in_array($link['icon'], ['github', 'x-twitter'])]) /></span>
                                         {{ $link['label'] }} <span class="hidden print:inline">({{ $link['url'] }})</span>
                                     </a>
@@ -261,9 +271,9 @@
                     @if ($profile->avatar)
                         <div class="relative">
                             @if ($heroImageUrl)
-                                <div class="no-print absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-indigo-500/60 to-violet-500/40 blur-xl"></div>
+                                <div class="no-print absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-indigo-400/50 to-violet-400/30 blur-xl dark:from-indigo-500/60 dark:to-violet-500/40"></div>
                             @endif
-                            <img src="{{ Storage::url($profile->avatar) }}" alt="Foto {{ $profile->full_name }}" @class(['relative aspect-[4/5] w-40 rounded-3xl object-cover object-top shadow-2xl ring-4 sm:w-56 lg:w-72 print:w-28 print:shadow-none', 'ring-white/20' => $heroImageUrl, 'ring-white dark:ring-slate-800' => ! $heroImageUrl])>
+                            <img src="{{ Storage::url($profile->avatar) }}" alt="Foto {{ $profile->full_name }}" @class(['relative aspect-[4/5] w-40 rounded-3xl object-cover object-top shadow-2xl ring-4 sm:w-56 lg:w-72 print:w-28 print:shadow-none', 'ring-white/80 dark:ring-white/20' => $heroImageUrl, 'ring-white dark:ring-slate-800' => ! $heroImageUrl])>
                         </div>
                     @else
                         <div class="flex h-40 w-40 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-500 to-violet-600 text-5xl font-extrabold text-white shadow-2xl sm:h-56 sm:w-56 lg:h-72 lg:w-72 lg:text-7xl print:hidden">{{ $initials }}</div>

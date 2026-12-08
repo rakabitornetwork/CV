@@ -98,13 +98,13 @@ class AdminProfileTest extends TestCase
 
         $heroImage = Profile::query()->sole()->hero_image;
         Storage::disk('public')->assertExists($heroImage);
-        $this->get(route('home'))->assertSee(Storage::url($heroImage))->assertSee('hero-has-image dark', false);
+        $this->get(route('home'))->assertSee(Storage::url($heroImage))->assertSee('hero-has-image flex', false);
 
         $this->put(route('admin.profile.update'), ['full_name' => 'Amon', 'remove_hero_image' => '1']);
 
         $this->assertNull(Profile::query()->sole()->hero_image);
         Storage::disk('public')->assertMissing($heroImage);
-        $this->get(route('home'))->assertDontSee('hero-has-image dark', false);
+        $this->get(route('home'))->assertDontSee('hero-has-image flex', false);
     }
 
     public function test_hero_background_must_be_an_image_up_to_4_mb(): void
