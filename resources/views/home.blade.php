@@ -522,6 +522,9 @@
         </section>
     </main>
 
+    <x-print-cv :profile="$profile" :experiences="$experiences" :educations="$educations" :skill-groups="$skillGroups"
+                :portfolios="$portfolios" :certifications="$certifications" />
+
     <footer class="no-print border-t border-slate-200 py-8 text-center text-sm text-slate-500 dark:border-slate-800">
         &copy; {{ now()->year }} {{ $profile->full_name }}. All rights reserved.
     </footer>

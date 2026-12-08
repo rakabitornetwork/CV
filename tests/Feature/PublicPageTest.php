@@ -108,4 +108,16 @@ class PublicPageTest extends TestCase
             ->assertSee('class="mobile-menu absolute inset-x-0 top-full', false)
             ->assertSee('aria-controls="mobile-menu"', false);
     }
+
+    public function test_page_includes_a_dedicated_print_cv_layout(): void
+    {
+        Storage::fake('public');
+        $this->seed();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('id="print-cv"', false)
+            ->assertSee('body > *:not(#print-cv) { display: none !important; }', false)
+            ->assertSeeInOrder(['class="cv-name"', 'Pengalaman Kerja', 'Proyek Pilihan', 'Keahlian', 'Pendidikan', 'Sertifikasi'], false);
+    }
 }

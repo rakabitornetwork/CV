@@ -7,8 +7,8 @@
 @endphp
 
 @if (file_exists(public_path($colorImage)))
-    <img src="{{ $relative($colorImage) }}" alt="{{ $alt }}" @if ($alt === '') aria-hidden="true" @endif loading="lazy" draggable="false"
-         {{ $attributes->merge(['class' => 'inline-block shrink-0 object-contain align-middle']) }}>
+    <img src="{{ $relative($colorImage) }}" alt="{{ $alt }}" @if ($alt === '') aria-hidden="true" @endif loading="{{ $attributes->get('loading', 'lazy') }}" draggable="false"
+         {{ $attributes->except('loading')->merge(['class' => 'inline-block shrink-0 object-contain align-middle']) }}>
 @else
     @php($url = $relative('images/icons/'.$name.'.svg'))
     <span aria-hidden="true" {{ $attributes->merge(['class' => 'inline-block shrink-0 bg-current align-middle']) }}
