@@ -98,4 +98,14 @@ class PublicPageTest extends TestCase
             ->assertSee('style="--level: 95%; --j: 0"', false)
             ->assertSee('data-count-to="95" style="--j: 0">95</span>%', false);
     }
+
+    public function test_mobile_menu_floats_over_the_page_instead_of_pushing_content(): void
+    {
+        Profile::factory()->create();
+
+        $this->get(route('home'))
+            ->assertSee('id="mobile-menu"', false)
+            ->assertSee('class="mobile-menu absolute inset-x-0 top-full', false)
+            ->assertSee('aria-controls="mobile-menu"', false);
+    }
 }

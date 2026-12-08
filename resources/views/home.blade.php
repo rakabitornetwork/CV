@@ -87,6 +87,12 @@
         html.intro .skill-card .skill-bar-tip { display: block; opacity: 0; transition: opacity .3s; transition-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 130ms + 250ms); }
         html.intro .skill-card.is-visible .skill-bar-tip { opacity: 1; animation: skill-tip-pulse 2s ease-in-out infinite; animation-delay: calc(var(--j, 0) * 130ms + 1.6s); }
 
+        /* Mobile menu links slide in one after another each time the menu opens. */
+        @keyframes mobile-link-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: no-preference) {
+            .mobile-menu a { animation: mobile-link-in .4s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--k, 0) * 45ms + 60ms); }
+        }
+
         html.intro [data-reveal] { opacity: 0; transform: translateY(40px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--i, 0) * 90ms); }
         html.intro [data-reveal].is-visible { opacity: 1; transform: none; }
 
@@ -147,17 +153,38 @@
             </nav>
             <div class="flex items-center gap-2">
                 <x-theme-toggle />
-                <button type="button" @click="menu = !menu" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 md:hidden dark:border-slate-700" aria-label="Menu">
-                    <x-icon name="menu" class="h-4 w-4" />
+                <button type="button" @click="menu = !menu" :aria-expanded="menu.toString()" aria-controls="mobile-menu" aria-label="Menu"
+                        class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 transition-colors duration-300 md:hidden dark:border-slate-700"
+                        :class="menu ? 'bg-slate-100 dark:bg-slate-800' : ''">
+                    <x-icon name="menu" class="absolute h-4 w-4 transition-all duration-300 ease-out motion-reduce:transition-none" x-bind:class="menu ? 'rotate-90 scale-50 opacity-0' : 'rotate-0 scale-100 opacity-100'" />
+                    <x-icon name="x" class="absolute h-4 w-4 transition-all duration-300 ease-out motion-reduce:transition-none" x-bind:class="menu ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-50 opacity-0'" />
                 </button>
             </div>
         </div>
-        <nav x-show="menu" x-cloak x-transition @click.outside="menu = false" class="border-t border-slate-200 px-4 py-2 md:hidden dark:border-slate-800">
+        {{-- Mobile menu: floats over the page (absolute) so the content below never moves. --}}
+        <nav id="mobile-menu" x-show="menu" x-cloak @keydown.escape.window="menu = false"
+             x-transition:enter="transition duration-300 ease-out motion-reduce:transition-none"
+             x-transition:enter-start="opacity-0 -translate-y-3 scale-y-95"
+             x-transition:enter-end="opacity-100 translate-y-0 scale-y-100"
+             x-transition:leave="transition duration-200 ease-in motion-reduce:transition-none"
+             x-transition:leave-start="opacity-100 translate-y-0 scale-y-100"
+             x-transition:leave-end="opacity-0 -translate-y-2 scale-y-95"
+             class="mobile-menu absolute inset-x-0 top-full origin-top rounded-b-2xl border-b border-slate-200 bg-white/95 px-4 pt-2 pb-4 shadow-xl shadow-slate-900/10 backdrop-blur-xl md:hidden dark:border-slate-800 dark:bg-slate-950/95">
             @foreach ($sections as $id => $label)
-                <a href="#{{ $id }}" @click="menu = false" class="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">{{ $label }}</a>
+                <a href="#{{ $id }}" @click="menu = false" style="--k: {{ $loop->index }}"
+                   class="flex items-center justify-between rounded-xl px-3 py-3 text-base font-medium text-slate-700 transition-colors hover:bg-slate-100 active:bg-slate-200 dark:text-slate-200 dark:hover:bg-slate-800 dark:active:bg-slate-700">
+                    {{ $label }}
+                    <x-icon name="arrow-right" class="h-4 w-4 text-slate-400" />
+                </a>
             @endforeach
         </nav>
     </header>
+
+    {{-- Dim the page behind the open mobile menu; tapping it closes the menu. --}}
+    <div x-show="menu" x-cloak @click="menu = false"
+         x-transition:enter="transition-opacity duration-300 ease-out" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+         x-transition:leave="transition-opacity duration-200 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+         class="no-print fixed inset-0 z-30 bg-slate-950/40 backdrop-blur-[2px] md:hidden" aria-hidden="true"></div>
 
     <main>
         {{-- Hero / About --}}
