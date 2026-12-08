@@ -182,16 +182,16 @@
     {{-- Sticky header --}}
     <header class="intro-header no-print sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur dark:border-slate-800/70 dark:bg-slate-950/80">
         <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-            <a href="#tentang" class="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
-                <x-brand-logo :profile="$profile" class="h-9 w-9 rounded-xl text-xs ring-2 ring-indigo-500/30" />
-                <span class="hidden sm:inline">{{ $profile->full_name }}</span>
+            <a href="#tentang" class="flex min-w-0 items-center gap-2 font-bold text-slate-900 dark:text-white">
+                <x-brand-logo :profile="$profile" class="h-9 w-9 shrink-0 rounded-xl text-xs ring-2 ring-indigo-500/30" />
+                <span class="truncate text-sm sm:text-base md:hidden lg:block" title="{{ $profile->full_name }}">{{ $profile->full_name }}</span>
             </a>
             <nav class="hidden items-center gap-1 md:flex">
                 @foreach ($sections as $id => $label)
                     <a href="#{{ $id }}" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white">{{ $label }}</a>
                 @endforeach
             </nav>
-            <div class="flex items-center gap-2">
+            <div class="flex shrink-0 items-center gap-2">
                 <x-theme-toggle />
                 <button type="button" @click="menu = !menu" :aria-expanded="menu.toString()" aria-controls="mobile-menu" aria-label="Menu"
                         class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 transition-colors duration-300 md:hidden dark:border-slate-700"
