@@ -8,7 +8,7 @@ Aplikasi ini **tidak membutuhkan Node.js atau proses build**. Tailwind CSS dan A
 
 ### Halaman depan
 - **Hero premium**: gambar latar penuh dengan overlay gradien yang mengikuti tema terang/gelap, foto profil, status ketersediaan (*Open to Work* / *Available for Freelance*), kontak, dan tautan media sosial berlogo asli.
-- **Animasi pembuka**: layar intro berisi logo, nama, dan garis progres (sekali per sesi browser). Di akhir intro, foto dan nama terbang mulus ke posisinya di hero sehingga perpindahan ke landing page tidak mendadak. Elemen hero lain muncul bertahap, dilengkapi efek Ken Burns pada gambar latar, kilau headline setiap 5 detik, dan *scroll reveal* di setiap section. Nama di layar intro otomatis menyesuaikan ukuran agar tetap satu baris walaupun panjang.
+- **Animasi pembuka**: layar intro berisi logo, nama, dan garis progres (sekali per sesi browser). Di akhir intro, foto dan nama terbang mulus ke posisinya di hero sehingga perpindahan ke landing page tidak mendadak, tanpa kedipan atau pergeseran halaman saat mendarat (termasuk di desktop yang memakai scrollbar). Elemen hero lain muncul bertahap, dilengkapi efek Ken Burns pada gambar latar, kilau headline setiap 5 detik, dan *scroll reveal* di setiap section. Nama di layar intro otomatis menyesuaikan ukuran agar tetap satu baris walaupun panjang.
 - **Bar keahlian beranimasi**: bar tumbuh dari 0%, angka persentase menghitung naik, dan ada efek kilau.
 - **Timeline pengalaman kerja** dengan badge tipe pekerjaan berwarna (Full-time, Part-time, Freelance, Contract, Internship) yang tetap rapi di HP.
 - **Menu HP** yang melayang di atas konten dengan animasi buka/tutup halus. Nama pemilik tampil di navbar HP dan desktop (dipotong rapi bila terlalu panjang); di tablet hanya logo.
