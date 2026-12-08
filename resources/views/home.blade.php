@@ -49,7 +49,8 @@
         /* 5s cycle: sweep for the first 48% (2.4s), then rest off-text until the next sweep. */
         @keyframes intro-shine { 0% { background-position: 100% 0; } 48%, 100% { background-position: 0% 0; } }
         @keyframes splash-logo { 0% { opacity: 0; transform: scale(.4) rotate(-12deg); } 60% { opacity: 1; transform: scale(1.08) rotate(2deg); } 100% { opacity: 1; transform: none; } }
-        @keyframes splash-text { from { opacity: 0; letter-spacing: .5em; } to { opacity: 1; letter-spacing: .02em; } }
+        /* Reveal with clip-path + blur only: no letter-spacing change, so the name never reflows or jumps to two lines mid-animation. */
+        @keyframes splash-text { from { opacity: 0; clip-path: inset(0 100% 0 0); filter: blur(10px); transform: translateY(6px); } to { opacity: 1; clip-path: inset(0 0 0 0); filter: none; transform: none; } }
         @keyframes splash-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
         @keyframes splash-leave { to { clip-path: inset(0 0 100% 0); } }
         @keyframes splash-glow { 0%, 100% { filter: drop-shadow(0 0 0 rgba(129, 140, 248, 0)); } 50% { filter: drop-shadow(0 0 24px rgba(129, 140, 248, .75)); } }
@@ -60,7 +61,14 @@
         html.intro-splash.intro-done body { overflow: auto; }
         #intro-splash.is-leaving { animation: splash-leave 1s cubic-bezier(.77, 0, .18, 1) forwards; }
         #intro-splash .splash-logo { animation: splash-logo 1.1s cubic-bezier(.2, .8, .2, 1) both, splash-glow 1.6s 1.1s ease-in-out infinite; }
-        #intro-splash .splash-name { animation: splash-text 1.2s .35s ease-out both; }
+        #intro-splash .splash-name {
+            /* Fallback estimate (~0.72em per extrabold glyph); the inline script below measures and fits exactly. */
+            font-size: clamp(1rem, calc((100vw - 3rem) / (var(--name-chars, 12) * .72)), 2.25rem);
+            line-height: 1.15; letter-spacing: .02em; white-space: nowrap;
+            animation: splash-text 1.2s .35s cubic-bezier(.2, .7, .2, 1) both;
+        }
+        /* Only when even the minimum size cannot fit: wrap into balanced lines instead of overflowing. */
+        #intro-splash .splash-name.is-long { white-space: normal; text-wrap: balance; }
         #intro-splash .splash-headline { animation: intro-rise .9s .8s ease-out both; }
         #intro-splash .splash-bar { transform-origin: left; animation: splash-bar 2.4s .3s cubic-bezier(.65, 0, .35, 1) both; }
 
@@ -136,16 +144,38 @@
     <div id="intro-splash" class="no-print fixed inset-0 z-[100] flex-col items-center justify-center gap-6 bg-slate-950 text-white" aria-hidden="true">
         <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(99,102,241,.35),_transparent_60%)]"></div>
         <x-brand-logo :profile="$profile" class="splash-logo relative h-24 w-24 rounded-3xl text-3xl shadow-2xl shadow-indigo-500/40 ring-4 ring-white/10" />
-        <div class="relative text-center">
-            <div class="splash-name text-3xl font-extrabold sm:text-4xl">{{ $profile->full_name }}</div>
+        @php($splashNameChars = max(1, mb_strlen($profile->full_name)))
+        <div class="relative w-full max-w-3xl px-6 text-center">
+            <div style="--name-chars: {{ $splashNameChars }}" class="splash-name font-extrabold">{{ $profile->full_name }}</div>
             @if ($profile->headline)
-                <div class="splash-headline mt-2 text-sm font-medium text-indigo-300 sm:text-base">{{ $profile->headline }}</div>
+                <div class="splash-headline mx-auto mt-2 max-w-md text-sm font-medium text-balance text-indigo-300 sm:text-base">{{ $profile->headline }}</div>
             @endif
         </div>
         <div class="relative h-0.5 w-48 overflow-hidden rounded-full bg-white/10">
             <div class="splash-bar h-full w-full bg-gradient-to-r from-indigo-400 to-violet-400"></div>
         </div>
     </div>
+    <script>
+        // Fit the splash name on one line before the first paint: shrink between 36px and 16px; wrap (balanced) only below that.
+        (() => {
+            const name = document.querySelector('#intro-splash .splash-name');
+            if (!name || !document.documentElement.classList.contains('intro-splash')) {
+                return;
+            }
+            const fit = () => {
+                name.classList.remove('is-long');
+                name.style.fontSize = '36px';
+                const available = name.clientWidth;
+                const needed = name.scrollWidth;
+                const size = needed > available ? Math.floor(36 * available / needed) : 36;
+                name.style.fontSize = Math.max(size, 16) + 'px';
+                name.classList.toggle('is-long', size < 16);
+            };
+            fit();
+            document.fonts?.ready.then(fit);
+            window.addEventListener('resize', fit);
+        })();
+    </script>
 
     <x-flash />
 
