@@ -58,6 +58,8 @@
         #intro-splash { display: none; }
         html.intro-splash #intro-splash { display: flex; }
         html.intro-splash body { overflow: hidden; }
+        /* Reserve the scrollbar's space while the splash locks scrolling, so the page does not shift sideways when it unlocks (desktop). */
+        html.intro-splash { scrollbar-gutter: stable; }
         html.intro-splash.intro-done body { overflow: auto; }
         #intro-splash.is-leaving { animation: splash-leave 1s cubic-bezier(.77, 0, .18, 1) forwards; }
         /* Shared-element exit: the splash backdrop fades while the photo and name fly to their places in the hero. */
@@ -66,7 +68,10 @@
         #intro-splash.is-flying .splash-headline, #intro-splash.is-flying .splash-track { animation: splash-fade .35s ease-out forwards; }
         .intro-flight-layer { position: fixed; inset: 0; z-index: 101; pointer-events: none; }
         html.intro-flight .intro-flight-target { opacity: 0 !important; animation: none !important; }
-        html.intro-flight.intro-landed .intro-flight-target { opacity: 1 !important; transition: opacity .35s ease; }
+        /* The real elements appear at once underneath the identical copies, then only the copies fade: no cross-fade dip. */
+        html.intro-flight.intro-landed .intro-flight-target { opacity: 1 !important; }
+        @keyframes intro-fade-in { from { opacity: 0; } }
+        html.intro-landed .intro-flight-target .blur-xl { animation: intro-fade-in .8s ease-out both; }
         #intro-splash .splash-logo { animation: splash-logo 1.1s cubic-bezier(.2, .8, .2, 1) both, splash-glow 1.6s 1.1s ease-in-out infinite; }
         #intro-splash .splash-name {
             /* Fallback estimate (~0.72em per extrabold glyph); the inline script below measures and fits exactly. */
@@ -709,7 +714,7 @@
                     landed = true;
                     root.classList.add('intro-landed');
                     finishSplash();
-                    layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).finished
+                    layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: 'ease-out', fill: 'forwards' }).finished
                         .catch(() => {})
                         // The targets keep their landed state: re-enabling their entrance animation would replay it.
                         .finally(() => layer.remove());
