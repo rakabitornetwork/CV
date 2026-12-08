@@ -178,4 +178,15 @@ class AdminCrudTest extends TestCase
         $this->delete(route('admin.messages.destroy', $message))->assertRedirect(route('admin.messages.index'));
         $this->assertModelMissing($message);
     }
+
+    public function test_dashboard_stat_cards_are_coloured_with_a_tilted_watermark_icon(): void
+    {
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('from-indigo-500 to-violet-600', false)
+            ->assertSee('from-rose-500 to-pink-600', false)
+            ->assertSee('-rotate-12 opacity-20 brightness-0 invert', false)
+            ->assertSee('/images/icons/color/folder-kanban.svg', false)
+            ->assertSee('/images/icons/color/award.svg', false);
+    }
 }

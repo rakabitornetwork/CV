@@ -14,9 +14,18 @@
 
     <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
         @foreach ($stats as $stat)
-            <a href="{{ route($stat['route']) }}" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/50">
-                <div class="text-sm font-medium text-slate-500 dark:text-slate-400">{{ $stat['label'] }}</div>
-                <div class="mt-2 text-3xl font-bold text-slate-900 dark:text-white">{{ $stat['count'] }}</div>
+            <a href="{{ route($stat['route']) }}" class="group relative isolate overflow-hidden rounded-2xl bg-gradient-to-br {{ $stat['gradient'] }} p-5 last:col-span-2 md:last:col-span-1 text-white shadow-lg ring-1 ring-white/10 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                {{-- Tilted watermark icon (white silhouette) in the bottom-right corner. --}}
+                <x-icon :name="$stat['icon']" class="pointer-events-none absolute -right-5 -bottom-6 -z-10 h-28 w-28 -rotate-12 opacity-20 brightness-0 invert transition duration-500 group-hover:-rotate-[20deg] group-hover:scale-110 group-hover:opacity-30" />
+                <div class="pointer-events-none absolute -top-10 -left-10 -z-10 h-28 w-28 rounded-full bg-white/10 blur-2xl"></div>
+                <div class="flex items-center gap-2 text-sm font-medium text-white/85">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 ring-1 ring-white/25 backdrop-blur-sm"><x-icon :name="$stat['icon']" class="h-5 w-5" /></span>
+                    {{ $stat['label'] }}
+                </div>
+                <div class="mt-4 text-4xl font-extrabold tracking-tight drop-shadow-sm">{{ $stat['count'] }}</div>
+                <div class="mt-1 flex items-center gap-1 text-xs font-medium text-white/75 transition group-hover:text-white">
+                    Kelola <x-icon name="arrow-right" class="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                </div>
             </a>
         @endforeach
     </div>
