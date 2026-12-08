@@ -7,9 +7,11 @@ Aplikasi ini **tidak membutuhkan Node.js atau proses build**. Tailwind CSS dan A
 ## Fitur
 
 ### Halaman depan
-- **Hero premium**: gambar latar penuh dengan overlay gradien, foto profil, status ketersediaan (*Open to Work* / *Available for Freelance*), kontak, dan tautan media sosial berlogo asli.
-- **Animasi pembuka**: layar intro berisi logo, nama, dan garis progres (sekali per sesi browser), elemen hero yang muncul bertahap, efek Ken Burns pada gambar latar, dan *scroll reveal* di setiap section.
+- **Hero premium**: gambar latar penuh dengan overlay gradien yang mengikuti tema terang/gelap, foto profil, status ketersediaan (*Open to Work* / *Available for Freelance*), kontak, dan tautan media sosial berlogo asli.
+- **Animasi pembuka**: layar intro berisi logo, nama, dan garis progres (sekali per sesi browser), elemen hero yang muncul bertahap, efek Ken Burns pada gambar latar, kilau headline setiap 5 detik, dan *scroll reveal* di setiap section. Nama di layar intro otomatis menyesuaikan ukuran agar tetap satu baris walaupun panjang.
 - **Bar keahlian beranimasi**: bar tumbuh dari 0%, angka persentase menghitung naik, dan ada efek kilau.
+- **Timeline pengalaman kerja** dengan badge tipe pekerjaan berwarna (Full-time, Part-time, Freelance, Contract, Internship) yang tetap rapi di HP.
+- **Menu HP** yang melayang di atas konten dengan animasi buka/tutup halus.
 - **Filter portofolio** per kategori tanpa reload, plus modal detail proyek.
 - **Mode terang/gelap** yang tersimpan di browser.
 - **Cetak / Simpan PDF**: dokumen CV khusus cetak berdesain profesional yang muat satu halaman A4, atau unduh file CV PDF yang diunggah admin. Lihat [Cetak CV](#cetak-cv).
