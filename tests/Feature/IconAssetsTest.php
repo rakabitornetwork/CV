@@ -6,6 +6,7 @@ use App\Models\Message;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -41,5 +42,21 @@ class IconAssetsTest extends TestCase
         $this->get(route('home'))
             ->assertSee('images/icons/color/github.svg', false)
             ->assertSee('images/icons/color/x-twitter.svg', false);
+    }
+
+    public function test_logo_and_icons_use_root_relative_urls_regardless_of_app_url(): void
+    {
+        Storage::fake('public');
+        config(['app.url' => 'http://wrong-host.test:8000']);
+        $logo = UploadedFile::fake()->image('logo.jpg')->store('brand', 'public');
+        Profile::factory()->create(['full_name' => 'Amon', 'logo' => $logo]);
+
+        $this->get('https://cv.example/')
+            ->assertOk()
+            ->assertDontSee('wrong-host.test', false)
+            ->assertDontSee('src="https://cv.example', false)
+            ->assertSee('src="/storage/'.$logo.'"', false)
+            ->assertSee('src="/images/icons/color/moon.svg"', false)
+            ->assertSee("mask: url('/images/icons/menu.svg')", false);
     }
 }
