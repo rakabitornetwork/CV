@@ -22,4 +22,13 @@ class NoNodeBuildTest extends TestCase
 
         $this->assertStringNotContainsString('npm', json_encode($scripts));
     }
+
+    public function test_deploy_script_never_calls_npm(): void
+    {
+        $script = File::get(base_path('deploy.sh'));
+
+        $this->assertStringContainsString('composer install --no-dev', $script);
+        $this->assertDoesNotMatchRegularExpression('/^\s*(npm|npx|yarn|pnpm)\b/m', $script);
+        $this->assertTrue(is_executable(base_path('deploy.sh')), 'deploy.sh must be executable.');
+    }
 }

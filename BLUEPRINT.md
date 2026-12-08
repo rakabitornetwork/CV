@@ -75,17 +75,19 @@ Kerjakan pengembangan secara bertahap dan terstruktur, serta laporkan progres se
 5. **Fase 5:** Verifikasi rute, pengecekan error, dan pastikan nol ketergantungan pada `vite` atau `npm run build` (tidak ada `@vite` di Blade, tidak ada `npm` di script Composer, semua ikon tersedia sebagai file lokal).
 
 ## 8. Alur Deployment ke VPS (Tanpa Node.js)
-Deployment hanya membutuhkan PHP (≥ 8.3, ekstensi `pdo_sqlite`, `fileinfo`, `gd`) dan Composer:
+Deployment cukup dengan PHP (≥ 8.3, ekstensi `pdo_sqlite`, `fileinfo`, `gd`), Composer, dan Git. Gunakan script **`deploy.sh`** di root project:
 ```bash
-composer install --no-dev --optimize-autoloader
-cp .env.example .env            # lalu atur APP_URL, APP_ENV=production, APP_DEBUG=false
-php artisan key:generate
-touch database/database.sqlite
-php artisan migrate --force --seed
-php artisan storage:link
-php artisan optimize
+# Pertama kali
+git clone https://github.com/rakabitornetwork/CV.git && cd CV
+./deploy.sh            # membuat .env + APP_KEY, database SQLite + data awal, storage:link, cache
+
+# Setiap update
+./deploy.sh            # maintenance on → git pull → composer install --no-dev → migrate → cache → maintenance off
 ```
-- **Jangan** menjalankan `npm install` / `npm run build` di VPS — memang tidak diperlukan.
+Opsi: `--skip-pull` (tanpa git pull), `--seed` (jalankan seeder, hanya untuk database kosong), `--no-maintenance`, `--help`.
+- **Jangan** menjalankan `npm install` / `npm run build` di VPS — memang tidak diperlukan, dan `deploy.sh` tidak pernah memanggilnya.
+- Jika deploy gagal, situs tetap dalam mode maintenance; perbaiki masalahnya lalu jalankan ulang `./deploy.sh` (atau `php artisan up`).
+- Setelah instalasi pertama, ubah `.env`: `APP_URL`, `APP_ENV=production`, `APP_DEBUG=false`, lalu jalankan `./deploy.sh --skip-pull` agar cache config diperbarui.
 - File bawaan skeleton Laravel `package.json`, `vite.config.js`, `resources/css/app.css`, dan `resources/js/app.js` tidak dipakai aplikasi dan boleh dihapus.
-- Pastikan folder `storage/` dan `bootstrap/cache/` dapat ditulis oleh user web server, serta `database/` (untuk file SQLite).
+- Pastikan folder `storage/`, `bootstrap/cache/`, dan `database/` dapat ditulis oleh user web server.
 - Setelah login pertama, segera ganti password admin default melalui menu **Profil & Akun**.
