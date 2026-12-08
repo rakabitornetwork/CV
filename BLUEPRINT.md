@@ -54,7 +54,14 @@ Rancang migrasi, model, dan relasi database SQLite yang bersih:
 - **Navigasi Cepat (Sticky Header):** Tautan smooth-scroll ke bagian *Tentang*, *Pengalaman*, *Keahlian*, *Portofolio*, *Pendidikan & Sertifikasi*, dan *Kontak*.
 - **Tampilan Kondisional (`@if`):** Jika suatu bagian (misalnya Sertifikasi) belum memiliki data di database, sembunyikan bagian tersebut secara otomatis agar tidak ada bagian kosong atau placeholder.
 - **Filter Portofolio & Modal Detail:** Filter kategori portofolio secara instan menggunakan Alpine.js tanpa reload halaman, serta modal preview untuk melihat detail proyek dan gambar penuh.
-- **Mode Cetak / Print-Friendly (`@media print`):** Tombol **"Cetak / Simpan PDF"** di halaman utama yang menyembunyikan tombol navigasi/form kontak dan memformat tampilan menjadi dokumen CV siap cetak A4, atau mengunduh file PDF CV yang diunggah admin.
+- **Mode Cetak / Print-Friendly (`@media print`):** Tombol **"Cetak / Simpan PDF"** di halaman utama membuka dialog cetak browser, atau pengunjung mengunduh file PDF CV yang diunggah admin. Saat dicetak, landing page diganti dokumen CV khusus (komponen `resources/views/components/print-cv.blade.php`, `<x-print-cv>`), bukan tampilan layar yang diperkecil:
+  - **Layout A4 satu halaman** (untuk data contoh), margin `@page` 11/12/10 mm, latar selalu putih walau situs dalam mode gelap, warna dicetak apa adanya (`print-color-adjust: exact`).
+  - **Header:** foto potret, nama, headline, satu baris kontak berikon (email, WhatsApp, lokasi, dan tautan media sosial ditulis ringkas tanpa `https://`), badge status ketersediaan, dan garis aksen indigo.
+  - **Kolom utama:** Profil (bio), Pengalaman Kerja (jabatan, periode, perusahaan · lokasi · jenis kerja, poin pencapaian), dan **Proyek Pilihan** (maksimal 3 portofolio teratas sesuai urutan admin, berisi kategori, ringkasan, teknologi, dan tautan demo/repo).
+  - **Panel samping:** Keahlian per kategori (bar tipis + label level), Pendidikan, dan Sertifikasi.
+  - Isi selalu diambil dari data panel admin; section kosong otomatis disembunyikan. Setiap entri tidak terpotong antarhalaman (`break-inside: avoid`), dan panel samping tetap rapi bila CV panjang berlanjut ke halaman berikutnya (`box-decoration-break: clone`).
+  - Ikon di dokumen cetak dimuat langsung (`<x-icon loading="eager">`) supaya tidak hilang saat cetak. Animasi tidak berpengaruh pada hasil cetak.
+  - Saran di dialog cetak: kertas A4, aktifkan *Background graphics*, matikan *Headers and footers*.
 - **Form Kontak Publik:** Pengunjung dapat mengirim pesan langsung yang tersimpan ke tabel `messages` (dilengkapi proteksi honeypot sederhana anti-spam dan rate limiting).
 
 ## 6. Fitur Panel Admin CMS (`/admin`)
@@ -71,7 +78,7 @@ Kerjakan pengembangan secara bertahap dan terstruktur, serta laporkan progres se
 1. **Fase 1:** Konfigurasi SQLite, struktur migrasi database, model, dan seeder (termasuk akun admin `amon@teslatech.my.id`).
 2. **Fase 2:** Sistem autentikasi Blade (Login/Logout Admin) dan kerangka layout Admin CMS (Tailwind CDN + Alpine.js CDN).
 3. **Fase 3:** Implementasi seluruh modul CRUD Admin CMS dan upload gambar ke Laravel Storage (`public`).
-4. **Fase 4:** Implementasi halaman depan CV publik, filter Alpine.js, dark mode, form kontak, dan CSS `@media print`.
+4. **Fase 4:** Implementasi halaman depan CV publik, filter Alpine.js, dark mode, form kontak, dan dokumen CV khusus cetak (`<x-print-cv>` + `@media print`).
 5. **Fase 5:** Verifikasi rute, pengecekan error, dan pastikan nol ketergantungan pada `vite` atau `npm run build` (tidak ada `@vite` di Blade, tidak ada `npm` di script Composer, semua ikon tersedia sebagai file lokal).
 
 ## 8. Alur Deployment ke VPS (Tanpa Node.js)

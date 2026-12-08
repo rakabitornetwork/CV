@@ -12,7 +12,7 @@ Aplikasi ini **tidak membutuhkan Node.js atau proses build**. Tailwind CSS dan A
 - **Bar keahlian beranimasi**: bar tumbuh dari 0%, angka persentase menghitung naik, dan ada efek kilau.
 - **Filter portofolio** per kategori tanpa reload, plus modal detail proyek.
 - **Mode terang/gelap** yang tersimpan di browser.
-- **Cetak / Simpan PDF**: tampilan siap cetak A4, atau unduh file CV PDF yang diunggah admin.
+- **Cetak / Simpan PDF**: dokumen CV khusus cetak berdesain profesional yang muat satu halaman A4, atau unduh file CV PDF yang diunggah admin. Lihat [Cetak CV](#cetak-cv).
 - **Form kontak** dengan honeypot anti-spam dan *rate limiting*.
 - Section yang belum punya data **otomatis disembunyikan**.
 - Animasi otomatis nonaktif untuk pengguna yang mengaktifkan *prefers-reduced-motion*.
@@ -117,6 +117,27 @@ Semua konten diatur dari panel admin. Untuk gambar, buka **Admin → Profil & Ak
 
 Gambar awal yang dipakai seeder ada di `database/seeders/assets/`.
 
+## Cetak CV
+
+Tekan tombol **Cetak / Simpan PDF** di halaman depan (atau `Ctrl+P`). Saat dicetak, halaman web diganti dokumen CV khusus, bukan tampilan layar yang diperkecil:
+
+- **Header:** foto, nama, headline, kontak berikon (email, WhatsApp, lokasi, media sosial), dan status ketersediaan.
+- **Kolom utama:** Profil, Pengalaman Kerja, dan Proyek Pilihan (3 portofolio teratas sesuai urutan di admin).
+- **Panel samping:** Keahlian, Pendidikan, dan Sertifikasi.
+
+Semua isi diambil dari panel admin. Latar selalu putih walau situs sedang mode gelap. Kalau datanya panjang, CV berlanjut ke halaman berikutnya tanpa memotong entri.
+
+Pengaturan yang disarankan di dialog cetak:
+
+| Opsi | Nilai |
+|---|---|
+| Ukuran kertas | A4 |
+| Background graphics | Aktif |
+| Headers and footers | Nonaktif |
+| Tujuan | *Save as PDF* untuk menyimpan sebagai PDF |
+
+Tampilan cetak diatur di `resources/views/components/print-cv.blade.php`.
+
 ## Struktur penting
 
 ```
@@ -128,7 +149,7 @@ database/seeders/               Data awal + gambar awal (assets/)
 public/images/icons/            File ikon SVG lokal (color/ = ikon berwarna & logo merek)
 resources/views/home.blade.php  Halaman depan (termasuk animasi)
 resources/views/admin/          Halaman panel admin
-resources/views/components/     Komponen Blade (x-icon, x-brand-logo, x-admin.image-field, ...)
+resources/views/components/     Komponen Blade (x-icon, x-brand-logo, x-print-cv, x-admin.image-field, ...)
 deploy.sh                       Script deploy/update VPS
 BLUEPRINT.md                    Spesifikasi lengkap aplikasi
 ```
@@ -140,7 +161,7 @@ php artisan test
 ```
 
 Tes mencakup:
-- halaman publik dan form kontak,
+- halaman publik, menu HP, tampilan cetak CV, dan form kontak,
 - login admin,
 - CRUD dan upload/hapus gambar,
 - logo dan fitur crop,
