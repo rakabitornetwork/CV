@@ -120,6 +120,13 @@
     $initials = $profile->initials();
     $cvUrl = $profile->cv_file ? Storage::url($profile->cv_file) : null;
     $heroImageUrl = $profile->hero_image ? Storage::url($profile->hero_image) : null;
+    $employmentTypeStyles = [
+        'Full-time' => 'bg-indigo-50 text-indigo-700 ring-indigo-600/20 dark:bg-indigo-500/10 dark:text-indigo-300 dark:ring-indigo-400/30',
+        'Part-time' => 'bg-sky-50 text-sky-700 ring-sky-600/20 dark:bg-sky-500/10 dark:text-sky-300 dark:ring-sky-400/30',
+        'Freelance' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-400/30',
+        'Contract' => 'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-400/30',
+        'Internship' => 'bg-violet-50 text-violet-700 ring-violet-600/20 dark:bg-violet-500/10 dark:text-violet-300 dark:ring-violet-400/30',
+    ];
     $secondaryButton = $heroImageUrl
         ? 'border-slate-300/80 bg-white/60 text-slate-700 backdrop-blur-md hover:bg-white/90 dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:bg-white/20'
         : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
@@ -287,24 +294,33 @@
             <section id="pengalaman" class="scroll-mt-16 py-20">
                 <div class="mx-auto max-w-6xl px-4 sm:px-6">
                     <h2 data-reveal class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Pengalaman Kerja</h2>
-                    <ol class="relative mt-10 space-y-8 border-l-2 border-slate-200 pl-8 dark:border-slate-800">
+                    <ol class="relative mt-10 space-y-6 border-l-2 border-slate-200 pl-6 sm:space-y-8 sm:pl-8 dark:border-slate-800">
                         @foreach ($experiences as $experience)
                             <li data-reveal style="--i: {{ $loop->index % 3 }}" class="print-break-avoid relative">
-                                <span class="absolute -left-[41px] top-1.5 h-4 w-4 rounded-full border-4 border-white {{ $experience->is_current ? 'bg-emerald-500' : 'bg-indigo-500' }} dark:border-slate-950"></span>
-                                <div class="print-plain rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                                    <div class="flex flex-wrap items-start justify-between gap-3">
-                                        <div class="flex items-center gap-3">
+                                <span class="absolute -left-[33px] top-1.5 h-4 w-4 rounded-full border-4 border-white sm:-left-[41px] {{ $experience->is_current ? 'bg-emerald-500' : 'bg-indigo-500' }} dark:border-slate-950"></span>
+                                <div class="print-plain rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+                                    {{-- Mobile: period + type sit in one row under the title; sm+: right-aligned column. --}}
+                                    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                                        <div class="flex min-w-0 items-center gap-3">
                                             @if ($experience->logo)
-                                                <img src="{{ Storage::url($experience->logo) }}" alt="{{ $experience->company }}" class="h-11 w-11 rounded-lg border border-slate-200 bg-white object-contain p-1 dark:border-slate-700">
+                                                <img src="{{ Storage::url($experience->logo) }}" alt="{{ $experience->company }}" class="h-11 w-11 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1 dark:border-slate-700">
                                             @endif
-                                            <div>
+                                            <div class="min-w-0">
                                                 <h3 class="text-lg font-bold text-slate-900 dark:text-white">{{ $experience->position }}</h3>
                                                 <p class="text-sm font-medium text-indigo-600 dark:text-indigo-400">{{ $experience->company }}@if ($experience->location) · <span class="text-slate-500 dark:text-slate-400">{{ $experience->location }}</span>@endif</p>
                                             </div>
                                         </div>
-                                        <div class="text-right text-sm">
-                                            <div class="font-medium text-slate-700 dark:text-slate-300">{{ $experience->period() }}</div>
-                                            <span class="mt-1 inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">{{ $experience->employment_type }}</span>
+                                        <div class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-sm sm:shrink-0 sm:flex-col sm:items-end sm:gap-1.5 sm:border-0 sm:pt-0 dark:border-slate-800">
+                                            <span class="font-medium whitespace-nowrap text-slate-700 dark:text-slate-300">{{ $experience->period() }}</span>
+                                            <span @class([
+                                                'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ring-1 ring-inset',
+                                                $employmentTypeStyles[$experience->employment_type] ?? 'bg-slate-100 text-slate-600 ring-slate-500/20 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-400/20',
+                                            ])>
+                                                @if ($experience->is_current)
+                                                    <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                                                @endif
+                                                {{ $experience->employment_type }}
+                                            </span>
                                         </div>
                                     </div>
                                     @if ($experience->bulletPoints())
